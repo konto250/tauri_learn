@@ -1,7 +1,7 @@
 import './styles.css';
+import { invoke } from '@tauri-apps/api/core';
 
-const STORAGE_KEY = 'focus-list-todos';
-let todos = loadTodos();
+let todos = [];
 let filter = 'all';
 
 const form = document.querySelector('#add-form');
@@ -11,19 +11,6 @@ const empty = document.querySelector('#empty-state');
 const emptyTitle = document.querySelector('#empty-title');
 const emptyDescription = document.querySelector('#empty-description');
 const count = document.querySelector('#count');
-
-function loadTodos() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveTodos() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-}
 
 function visibleTodos() {
   if (filter === 'active') return todos.filter((todo) => !todo.completed);
@@ -62,29 +49,26 @@ function createTodoElement(todo) {
     <p class="todo-text"></p>
     <button class="delete-button" type="button" aria-label="タスクを削除">×</button>`;
   item.querySelector('.todo-text').textContent = todo.text;
-  item.querySelector('.check-button').addEventListener('click', () => {
-    todo.completed = !todo.completed;
-    saveTodos();
-    render();
+  item.querySelector('.check-button').addEventListener('click', async () => {
+    await invoke('toggle_todo', { id: todo.id });
+    await refreshTodos();
   });
-  item.querySelector('.delete-button').addEventListener('click', () => {
-    todos = todos.filter((entry) => entry.id !== todo.id);
-    saveTodos();
-    render();
+  item.querySelector('.delete-button').addEventListener('click', async () => {
+    await invoke('delete_todo', { id: todo.id });
+    await refreshTodos();
   });
   return item;
 }
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const text = input.value.trim();
   if (!text) return input.focus();
-  todos.unshift({ id: crypto.randomUUID(), text, completed: false });
+  await invoke('add_todo', { text });
   input.value = '';
-  saveTodos();
   filter = 'all';
   document.querySelectorAll('.filter').forEach((button) => button.classList.toggle('active', button.dataset.filter === filter));
-  render();
+  await refreshTodos();
   input.focus();
 });
 
@@ -96,10 +80,18 @@ document.querySelectorAll('.filter').forEach((button) => {
   });
 });
 
-document.querySelector('#clear-completed').addEventListener('click', () => {
-  todos = todos.filter((todo) => !todo.completed);
-  saveTodos();
-  render();
+document.querySelector('#clear-completed').addEventListener('click', async () => {
+  await invoke('clear_completed');
+  await refreshTodos();
 });
 
-render();
+async function refreshTodos() {
+  todos = await invoke('get_todos');
+  render();
+}
+
+refreshTodos().catch((error) => {
+  empty.hidden = false;
+  emptyTitle.textContent = 'Todoを読み込めませんでした';
+  emptyDescription.textContent = String(error);
+});
