@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>Focus List — Todo</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">✓</span><span>Focus List</span></div>
+        <span class="desktop-badge">Windows desktop</span>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">TODAY'S FOCUS</p>
+        <h1>やることを、<span>軽やかに。</span></h1>
+        <p class="subtitle">小さな一歩を積み重ねて、今日を整えよう。</p>
+      </section>
+
+      <section class="card" aria-label="Todoリスト">
+        <form class="add-form" id="add-form">
+          <label class="sr-only" for="todo-input">新しいTodo</label>
+          <input id="todo-input" type="text" maxlength="120" placeholder="新しいタスクを追加…" autocomplete="off" />
+          <button type="submit" class="add-button">追加 <span>＋</span></button>
+        </form>
+
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="表示フィルター">
+            <button class="filter active" data-filter="all" type="button">すべて</button>
+            <button class="filter" data-filter="active" type="button">未完了</button>
+            <button class="filter" data-filter="completed" type="button">完了済み</button>
+          </div>
+          <button class="clear-button" id="clear-completed" type="button">完了を削除</button>
+        </div>
+
+        <div id="todo-list" class="todo-list"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon">✦</div>
+          <p id="empty-title">タスクはありません</p>
+          <small id="empty-description">上のフォームから、今日やることを追加しましょう。</small>
+        </div>
+
+        <footer class="list-footer"><span id="count">0件</span><span>自動保存されています</span></footer>
+      </section>
+      <p class="tip"><kbd>Enter</kbd> でタスクをすばやく追加</p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
